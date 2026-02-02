@@ -20,10 +20,11 @@ public class UserDaoJDBCImpl implements UserDao {
                 "last_name VARCHAR(255) NOT NULL," +
                 "age TINYINT NOT NULL" +
                 ")";
-        try (Connection c = Util.getConnection();
-             Statement st = c.createStatement()) {
-            st.executeUpdate(sql);
-        } catch (SQLException e) {
+        try (Connection conn = Util.getConnection();
+             Statement stmt = conn.createStatement()) {
+            stmt.executeUpdate(sql);
+
+    } catch (SQLException e) {
             e.printStackTrace();
         }
     }
@@ -75,13 +76,16 @@ public class UserDaoJDBCImpl implements UserDao {
              ResultSet rs = st.executeQuery(sql)) {
 
             while (rs.next()) {
-                users.add(new User(
-                        rs.getLong("id"),
+                User user = new User(
                         rs.getString("name"),
                         rs.getString("last_name"),
                         rs.getByte("age")
-                ));
+                );
+
+                user.setId(rs.getLong("id"));
+                users.add(user);
             }
+
 
         } catch (SQLException e) {
             e.printStackTrace();
